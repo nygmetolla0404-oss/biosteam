@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BIOSTEAM LAB — биологияны зерттеуден инженерлік шешімге дейін</title>
+<meta name="description" content="BIOSTEAM LAB: биологияны STEAM бағытында оқытуға арналған 3D платформа. Автор: Асабаева Алтынай Канатовна, биология пәні мұғалімі, Әбіш Кекілбайұлы атындағы №72 IT мектеп-лицейі.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 3.5h10l5 8.5-5 8.5H7L2 12z' fill='%230ea5b7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<aside id="rail">
+  <button class="fold" title="Мәзірді жию"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="brand" data-go="home">
+    <svg class="logo" viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0ea5b7"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#7c4ddb"/></linearGradient></defs><path d="M11 3h18l10 17-10 17H11L1 20z" fill="url(#lg)"/><path d="M14 10c0 7 12 7 12 14s-12 6-12 6M26 10c0 7-12 7-12 14" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+    <div><b>BIOSTEAM<br>LAB</b><span>№72 IT мектеп-лицейі</span></div>
+  </div>
+  <nav>
+    <a class="nv" data-v="home" href="#home"></a>
+    <div class="grp">Оқушы жолы</div>
+    <a class="nv" data-v="reg" href="#reg"></a>
+    <a class="nv" data-v="route" href="#route"></a>
+    <div class="grp">Шебер класс бөлімдері</div>
+    <a class="nv" data-v="m1" href="#m1"></a>
+    <a class="nv" data-v="m2" href="#m2"></a>
+    <a class="nv" data-v="m3" href="#m3"></a>
+    <a class="nv" data-v="x" href="#x"></a>
+    <div class="grp">Кабинеттер</div>
+    <a class="nv" data-v="classroom" href="#classroom"></a>
+    <a class="nv" data-v="cabinet" href="#cabinet"></a>
+    <a class="nv" data-v="exit" href="#exit"></a>
+    <a class="nv" data-v="teacher" href="#teacher"></a>
+    <div class="grp">Шебер класс</div>
+    <a class="nv" data-v="plan" href="#plan"></a>
+    <a class="nv" data-v="feedback" href="#feedback"></a>
+    <a class="nv" data-v="author" href="#author"></a>
+  </nav>
+  <div class="me" id="me"></div>
+</aside>
+
+<main id="main">
+  <section class="view" id="v-home"></section>
+  <section class="view" id="v-reg"></section>
+  <section class="view" id="v-diag"></section>
+  <section class="view" id="v-route"></section>
+  <section class="view" id="v-m1"></section>
+  <section class="view" id="v-m2"></section>
+  <section class="view" id="v-m3"></section>
+  <section class="view" id="v-x"></section>
+  <section class="view" id="v-lab"></section>
+  <section class="view" id="v-classroom"></section>
+  <section class="view" id="v-cabinet"></section>
+  <section class="view" id="v-exit"></section>
+  <section class="view" id="v-result"></section>
+  <section class="view" id="v-teacher"></section>
+  <section class="view" id="v-plan"></section>
+  <section class="view" id="v-feedback"></section>
+  <section class="view" id="v-author"></section>
+</main>
+<div id="toasts"></div>
+<div id="modal"></div>
+<div id="err" style="display:none"></div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="assets/models/chars.js"></script>
+<script src="js/core.js"></script>
+<script src="js/texts.js"></script>
+<script src="js/k3.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/diag.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/cabinet.js"></script>
+<script src="js/classroom.js"></script>
+<script src="js/teacher.js"></script>
+<!-- simulators -->
+<script src="js/labs/microscope.js"></script>
+<script src="js/labs/detective.js"></script>
+<script src="js/labs/fungi.js"></script>
+<script src="js/labs/greenhouse.js"></script>
+<script src="js/labs/photo.js"></script>
+<script src="js/labs/biofilter.js"></script>
+<script src="js/labs/cell3d.js"></script>
+<script src="js/labs/pulse.js"></script>
+<script src="js/labs/bionic.js"></script>
+<script src="js/labs/bioart.js"></script>
+<script src="js/labs/population.js"></script>
+<script src="js/labs/anatomy.js"></script>
+<script src="js/labs/evolution.js"></script>
+<script src="js/labs/enzyme.js"></script>
+<script src="js/labs/foodtest.js"></script>
+<script src="js/labs/birdhouse.js"></script>
+<script src="js/labs/aquarium.js"></script>
+<script src="js/labs/yeast.js"></script>
+<script src="js/howto.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
