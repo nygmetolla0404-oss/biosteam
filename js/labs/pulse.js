@@ -153,6 +153,28 @@
       // rotate a bone about the character's own left-right axis (independent of the rig's local axes)
       const _q = new T.Quaternion(), _q2 = new T.Quaternion(), _ax = new T.Vector3();
       function bendW(P, name, ang) { const bn = P.bones[name]; if (!bn) return; bn.parent.updateMatrixWorld(true); bn.getWorldQuaternion(_q); P.g.getWorldQuaternion(_q2); _ax.set(1, 0, 0).applyQuaternion(_q2).applyQuaternion(_q.invert()).normalize(); bn.quaternion.multiply(_q2.setFromAxisAngle(_ax, ang)); bn.updateMatrixWorld(true); }
+      /* ---------- squat: every frame starts from the rest pose (no accumulation), feet stay on the belt ---------- */
+      const SQB = ['UpperLegL', 'UpperLegR', 'LowerLegL', 'LowerLegR', 'Torso', 'Chest', 'UpperArmL', 'UpperArmR', 'LowerArmL', 'LowerArmR'];
+      let sqRest = null, footY0 = null, forceS = null; const _fw = new T.Vector3();
+      function squatPose(dt) {
+        const P = pStand; if (!P) return;
+        if (!sqRest) { sqRest = {}; SQB.forEach(n => { if (P.bones[n]) sqRest[n] = P.bones[n].quaternion.clone(); }); ['FootL', 'FootR'].forEach(n => { if (P.bones[n]) sqRest[n] = P.bones[n].position.clone(); }); }
+        Object.keys(sqRest).forEach(n => { const b = P.bones[n]; if (n.startsWith('Foot')) b.position.copy(sqRest[n]); else b.quaternion.copy(sqRest[n]); });
+        P.update(dt);
+        const on = forceS != null || (inLoad() && act === 'squat');
+        if (on && forceS == null) squatPh += dt * 2.1;
+        const s = forceS != null ? forceS : on ? (1 - Math.cos(squatPh)) / 2 : 0;
+        P.g.position.y = .2; P.g.updateMatrixWorld(true);
+        const inner = P.g.children[0];
+        if (footY0 == null) { const e = inner.getObjectByName('LowerLegL_end'); if (e) { e.getWorldPosition(_fw); footY0 = _fw.y; } }
+        if (s < .001) return;
+        // signs measured on the rig: thigh −, knee +, torso +, arms − (about the character's left-right axis)
+        bendW(P, 'UpperLegL', -1.4 * s); bendW(P, 'UpperLegR', -1.4 * s); bendW(P, 'LowerLegL', 2.0 * s); bendW(P, 'LowerLegR', 2.0 * s);
+        bendW(P, 'Torso', .45 * s); bendW(P, 'UpperArmL', -1.3 * s); bendW(P, 'UpperArmR', -1.3 * s);
+        inner.updateMatrixWorld(true);
+        ['L', 'R'].forEach(sd => { const e = inner.getObjectByName('LowerLeg' + sd + '_end'), f = P.bones['Foot' + sd]; if (!e || !f) return; e.getWorldPosition(_fw); f.parent.worldToLocal(_fw); f.position.copy(_fw); });
+        const e = inner.getObjectByName('LowerLegL_end'); if (e && footY0 != null) { inner.updateMatrixWorld(true); e.getWorldPosition(_fw); P.g.position.y = .2 + (footY0 - _fw.y); P.g.updateMatrixWorld(true); }
+      }
       /* ---------- frame ---------- */
       let ecgAcc = 0, squatPh = 0;
       st.onFrame((dt, t) => {
@@ -164,11 +186,8 @@
         beltTex.offset.y += moving ? dt * (act === 'run' ? 2.4 : 1.3) : 0;
         if (pStand && pWalk) {
           pWalk.g.visible = moving; pStand.g.visible = !moving;
-          pWalk.mixer.timeScale = act === 'run' ? 1.9 : 1; pWalk.update(dt); pStand.update(dt);
-          if (inLoad() && act === 'squat') { squatPh += dt * 2.1; const s = (1 - Math.cos(squatPh)) / 2; pStand.g.updateMatrixWorld(true);
-            [['UpperLegL', -1.35], ['UpperLegR', -1.35], ['LowerLegL', 2.1], ['LowerLegR', 2.1], ['Torso', .3], ['UpperArmL', -1.2], ['UpperArmR', -1.2]].forEach(([n, a]) => bendW(pStand, n, a * s));
-            pStand.g.position.y = .2 - .5 * s; }
-          else pStand.g.position.y = .2;
+          pWalk.mixer.timeScale = act === 'run' ? 1.9 : 1; pWalk.update(dt);
+          squatPose(dt);
           // cable from chest pod to the laptop sensor dock
           const p = (pWalk.g.visible ? pWalk : pStand).pod;
           if (p && Math.floor(t * 30) !== Math.floor((t - dt) * 30)) {
@@ -181,7 +200,7 @@
       });
       drawEcg(); drawConsole(); phaseBar(); drawChart(); drawTable();
       guideNext();
-      window.__pulse = { sq: v => { squatPh = v; return v; }, run: (a) => { if (a) { act = a; sAct.set(a); } start(); return 'run'; }, ff: s => { const n = Math.ceil(s); for (let i = 0; i < n; i++) if (running) simStep(1); drawChart(); return Math.round(hr); }, fill: () => { const tr = truth(); q('.iRest').value = tr.restAvg.toFixed(0); q('.iMax').value = tr.mx; q('.iRec').value = tr.recov; q('.chk').click(); return JSON.stringify(tr); }, mid: () => { start(); for (let i = 0; i < 100; i++) simStep(1); drawChart(); return Math.round(hr); } };
+      window.__pulse = { sq: v => { squatPh = v; return v; }, pose: v => { forceS = v; return v; }, run: (a) => { if (a) { act = a; sAct.set(a); } start(); return 'run'; }, ff: s => { const n = Math.ceil(s); for (let i = 0; i < n; i++) if (running) simStep(1); drawChart(); return Math.round(hr); }, fill: () => { const tr = truth(); q('.iRest').value = tr.restAvg.toFixed(0); q('.iMax').value = tr.mx; q('.iRec').value = tr.recov; q('.chk').click(); return JSON.stringify(tr); }, mid: () => { start(); for (let i = 0; i < 100; i++) simStep(1); drawChart(); return Math.round(hr); } };
     },
     unmount() { alive = false; if (st) { st.dispose(); st = null; } cleanup.forEach(f => f()); cleanup = []; delete window.__pulse; }
   });
