@@ -346,3 +346,16 @@ body[data-v=lab] .labroot.sidehid:not(:fullscreen) .lab-grid{margin-right:62px}
 .labroot:fullscreen .labmount{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
 .labroot:-webkit-full-screen .labmount{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
 #guide .bubble .bh button{white-space:nowrap}
+
+/* ---------- home QR card (foldable) ---------- */
+.hero .qrcard{position:absolute;left:44px;bottom:142px;z-index:2;padding:10px 12px;width:300px}
+.hero .qrcard .qh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;cursor:pointer;user-select:none}
+.hero .qrcard .qh svg{width:16px;height:16px;color:var(--t)}
+.hero .qrcard .qh i{margin-left:auto;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+.hero .qrcard.qf .qh i{transform:rotate(-45deg)}
+.hero .qrcard .qb{display:flex;gap:12px;align-items:center;margin-top:8px}
+.hero .qrcard .qb img{width:104px;height:104px;border-radius:10px;cursor:zoom-in;image-rendering:pixelated;background:#fff}
+.hero .qrcard .qb .small{font-size:12px;line-height:1.4;color:var(--ink2)}.hero .qrcard .qb b{color:var(--ink);word-break:break-all}
+.hero .qrcard.qf .qb{display:none}
+.hero .qrcard.qf{width:auto}
+@media (max-width:900px){.hero .qrcard{position:relative;left:auto;bottom:auto;margin:12px 0}}

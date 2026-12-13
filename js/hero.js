@@ -110,6 +110,8 @@
           <div class="steam-word"><b>S</b><b>T</b><b>E</b><b>A</b><b>M</b></div>
           <div class="sub">Биологияны зерттеуден инженерлік шешімге дейін: бақыла, өлше, зертте, жобала — 3D зертханада.</div>
           <div class="cta">${u ? `<a class="btn" href="#route">${I('route')} Менің траекториям</a>` : `<a class="btn" href="#reg">${I('user')} Тіркеліп бастау</a>`}<button class="btn ghost" data-a="hello">${I('sound')} Гидті тыңдау</button><a class="btn ghost" href="#classroom">${I('users')} Онлайн зертхана</a></div></div>
+        <div class="qrcard glass${BS.store.get('qrfold', false) ? ' qf' : ''}"><div class="qh">${I('grid')}<span>Сайтқа QR арқылы кіру</span><i></i></div>
+          <div class="qb"><img src="assets/qr.png" alt="QR" title="Үлкейту"><div class="small">Телефон камерасымен сканерле<br><b>nygmetolla0404-oss<br>.github.io/biosteam</b></div></div></div>
         <div class="authorcard glass"><img src="${A.photo}" alt=""><div><b>${A.name}</b><span>${A.role}<br>${A.school}</span></div></div>
         <div class="tiles">${['m1', 'm2', 'm3'].map(m => `<a class="tile glass" href="#${m}" style="text-decoration:none;color:inherit"><small>${BS.MODULES[m].kind}</small><b>${BS.MODULES[m].no}. ${esc(BS.MODULES[m].title)}</b></a>`).join('')}</div></div>
         <div class="grid g3" style="margin-top:20px">
@@ -117,6 +119,9 @@
           <div class="card"><h3>${I('sprout')} Инженерлік шешім</h3><p class="small">Ақылды жылыжайды автоматтандыр, элодеямен фотосинтезді өлше, суды био-сүзгімен тазарт.</p></div>
           <div class="card"><h3>${I('award')} Жеке траектория</h3><p class="small">Кіріс бақылау → жеке маршрут → XP, белгілер, органоидтар → шығыс бақылау және сертификат.</p></div></div>`;
       st = build(el.querySelector('.hc3'));
+      const qc = el.querySelector('.qrcard');
+      qc.querySelector('.qh').onclick = () => { qc.classList.toggle('qf'); BS.store.set('qrfold', qc.classList.contains('qf')); };
+      qc.querySelector('img').onclick = () => BS.modal(`<div style="text-align:center"><h2>BIOSTEAM LAB</h2><img src="assets/qr.png" style="width:min(70vh,420px);image-rendering:pixelated"><p style="margin-top:8px"><b>https://nygmetolla0404-oss.github.io/biosteam/</b></p></div>`);
       el.querySelector('[data-a=hello]').onclick = () => BS.guide.say(['hello', 'hello2'], { force: true });
       // гид сайт ашылғанда өзі сәлемдеседі (бір сессияда бір рет)
       if (!BS.TEST && !sessionStorage.getItem('bs_hi')) { sessionStorage.setItem('bs_hi', '1'); setTimeout(() => { if (location.hash.replace('#', '') in { '': 1, home: 1 }) BS.guide.say(['hello', 'hello2'], { force: true }); }, 700); }
