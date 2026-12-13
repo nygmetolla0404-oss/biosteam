@@ -60,13 +60,14 @@
             <div class="msg small" style="color:var(--bad);min-height:20px;margin-top:8px"></div>
             <button class="btn" type="submit">${I('next')} <span>Тіркелу және диагностиканы бастау</span></button></form></div>
           <div class="card" style="background:linear-gradient(135deg,#f2fcfd,#f4f1ff)"><h3>${I('route')} Қалай жұмыс істейді?</h3>
-            <div class="route small">${[['1', 'Тіркелу', 'Аты-жөнің мен PIN-код. Деректер тек осы құрылғыда сақталады.'], ['2', 'Кіріс бақылау', '8 сұрақ + қызығушылығың (3–4 минут).'], ['3', 'Траектория', '6 бағыт бойынша профиль және зертханалар маршруты.'], ['4', 'Симуляторлар', 'XP, белгілер, органоидтар — BIOSTEAM жасушаң өседі.'], ['5', 'Шығыс бақылау', 'Өсу динамикасы, қорытынды балл және сертификат.']].map(s => `<div class="rstep"><div class="n">${s[0]}</div><div class="c"><b>${s[1]}</b><div class="mute">${s[2]}</div></div><div></div></div>`).join('')}</div>
+            <div class="route small">${[['1', 'Тіркелу', (BS.cloud ? 'Аты-жөнің мен PIN-код. Нәтижелерің мұғалімге автоматты түрде жіберіледі.' : 'Аты-жөнің мен PIN-код. Деректер тек осы құрылғыда сақталады.')], ['2', 'Кіріс бақылау', '8 сұрақ + қызығушылығың (3–4 минут).'], ['3', 'Траектория', '6 бағыт бойынша профиль және зертханалар маршруты.'], ['4', 'Симуляторлар', 'XP, белгілер, органоидтар — BIOSTEAM жасушаң өседі.'], ['5', 'Шығыс бақылау', 'Өсу динамикасы, қорытынды балл және сертификат.']].map(s => `<div class="rstep"><div class="n">${s[0]}</div><div class="c"><b>${s[1]}</b><div class="mute">${s[2]}</div></div><div></div></div>`).join('')}</div>
             <p class="small mute" style="margin-top:8px">Мұғалімсіз бе? <a href="#teacher">Мұғалім кабинетіне</a> өтіңіз.</p></div></div>`;
       let mode = 'new'; const f = el.querySelector('form'), msg = el.querySelector('.msg');
       el.querySelector('.seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.t; el.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); el.querySelector('.nw').style.display = mode === 'new' ? '' : 'none'; f.querySelector('button span').textContent = mode === 'new' ? 'Тіркелу және диагностиканы бастау' : 'Кіру'; };
-      f.onsubmit = e => {
+      f.onsubmit = async e => {
         e.preventDefault(); const d = Object.fromEntries(new FormData(f)); for (const k of ['name', 'surname']) d[k] = d[k].trim();
         if (!/^\d{4}$/.test(d.pin)) { msg.textContent = 'PIN-код 4 саннан тұруы керек.'; return; }
+        if (BS.cloud) { const sb = f.querySelector('[type=submit]'); sb.disabled = true; msg.textContent = 'Бұлтпен тексерілуде…'; await BS.cloud.pullUser(BS.store.idOf(d.name, d.surname, d.cls)); sb.disabled = false; msg.textContent = ''; }
         const r = mode === 'new' ? BS.store.register(d) : BS.store.login(d.name, d.surname, d.cls, d.pin);
         if (r.err) { msg.textContent = r.err; return; }
         BS.toast(I('check') + ` Қош келдің, ${esc(r.user.name)}!`); BS.go(r.user.entry ? 'route' : 'diag');

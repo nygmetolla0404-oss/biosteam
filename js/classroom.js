@@ -115,6 +115,7 @@
 
   BS.view('classroom', {
     enter(a, el) {
+      BS.cloud && BS.cloud.watchStudents();
       const u = BS.store.cur(); const sess = BS.store.get('session', null); const list = roster();
       el.innerHTML = `<div class="phead"><div><div class="eyebrow">${I('users')} Онлайн кабинет · 3D зертхана</div><h2>BIOSTEAM онлайн зертханасы</h2><p>Оқушылар ақ халатпен микроскоп алдында отыр. Оқушыны басып, оның прогресін көріңіз; өз орныңызды басып, микроскопқа үңіліңіз. Мұғалім тақтаға тапсырма жібереді.</p></div></div>
         <div class="lab-grid"><div class="lab-3d cr3d"><div class="ov tl glass" style="padding:8px 12px;font-size:12.5px;font-weight:600">${I('users')} ${list.filter(p => p.online).length} онлайн · ${list.filter(p => p.real).length} тіркелген оқушы</div></div>

@@ -131,6 +131,7 @@
   const subs = [];
   BS.on = fn => subs.push(fn);
   const emit = (t, d) => { subs.forEach(f => { try { f(t, d); } catch (e) { console.error(e); } }); };
+  BS.emit = emit;
   if (bc) bc.onmessage = e => emit(e.data.t, e.data.d);
   window.addEventListener('storage', e => { if (e.key && e.key.startsWith('bs_')) emit('sync', e.key); });
 
@@ -139,12 +140,13 @@
     saveUsers(u) { wr('bs_users', u); bc && bc.postMessage({ t: 'sync', d: 'users' }); },
     cur() { const id = rd('bs_cur', null); const u = this.users(); return id && u[id] ? u[id] : null; },
     curId: () => rd('bs_cur', null),
-    update(fn) { const id = this.curId(); if (!id) return null; const all = this.users(); if (!all[id]) return null; fn(all[id]); all[id].seen = Date.now(); this.saveUsers(all); emit('user', all[id]); return all[id]; },
+    update(fn) { const id = this.curId(); if (!id) return null; const all = this.users(); if (!all[id]) return null; fn(all[id]); all[id].seen = Date.now(); this.saveUsers(all); BS.cloud && BS.cloud.pushUser(all[id]); emit('user', all[id]); return all[id]; },
+    idOf: (name, surname, cls) => (name + '_' + surname + '_' + cls).toLowerCase().replace(/\s+/g, '_'),
     register(p) {
       const all = this.users(); const id = (p.name + '_' + p.surname + '_' + p.cls).toLowerCase().replace(/\s+/g, '_');
       if (all[id]) return { err: 'Бұл есіммен оқушы тіркелген. «Кіру» бөлімін қолданыңыз.' };
       all[id] = { id, name: p.name, surname: p.surname, cls: p.cls, school: p.school || '', pin: BS.hash(p.pin), created: Date.now(), seen: Date.now(), xp: 0, done: {}, badges: [], orgs: [], entry: null, exit: null, route: [], journal: [] };
-      this.saveUsers(all); wr('bs_cur', id); emit('login', all[id]); return { user: all[id] };
+      this.saveUsers(all); BS.cloud && BS.cloud.pushUser(all[id]); wr('bs_cur', id); emit('login', all[id]); return { user: all[id] };
     },
     login(name, surname, cls, pin) {
       const id = (name + '_' + surname + '_' + cls).toLowerCase().replace(/\s+/g, '_'); const all = this.users();
@@ -153,7 +155,7 @@
       wr('bs_cur', id); emit('login', all[id]); return { user: all[id] };
     },
     logout() { wr('bs_cur', null); emit('logout'); },
-    get: (k, d) => rd('bs_' + k, d), set: (k, v) => { wr('bs_' + k, v); bc && bc.postMessage({ t: 'sync', d: k }); }
+    get: (k, d) => rd('bs_' + k, d), set: (k, v) => { wr('bs_' + k, v); bc && bc.postMessage({ t: 'sync', d: k }); BS.cloud && BS.cloud.onSet(k, v); }
   };
   BS.levelOf = xp => {
     const L = [[0, 'Бастаушы зерттеуші'], [150, 'Жас биолог'], [450, 'BioSTEAM зерттеушісі'], [900, 'BioSTEAM инженері'], [1400, 'BioSTEAM шебері']];

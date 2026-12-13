@@ -359,3 +359,4 @@ body[data-v=lab] .labroot.sidehid:not(:fullscreen) .lab-grid{margin-right:62px}
 .hero .qrcard.qf .qb{display:none}
 .hero .qrcard.qf{width:auto}
 @media (max-width:900px){.hero .qrcard{position:relative;left:auto;bottom:auto;margin:12px 0}}
+.cloudst{display:inline-block;margin:0 0 10px;padding:5px 10px;border-radius:10px;background:#eef6f8;color:var(--ink2);font-weight:600}

@@ -5,7 +5,7 @@
   const DEF_PIN = '7272';
 
   function students() {
-    const local = Object.values(BS.store.users()).map(u => Object.assign({ src: 'құрылғы' }, u));
+    const local = Object.values(BS.store.users()).map(u => Object.assign({ src: BS.cloud ? 'бұлт' : 'құрылғы' }, u));
     const imp = Object.values(BS.store.get('imported', {})).map(u => Object.assign({ src: 'код', journal: [], route: [] }, u));
     const map = {}; local.concat(imp).forEach(u => { if (!map[u.id] || (u.xp || 0) > (map[u.id].xp || 0)) map[u.id] = u; });
     return Object.values(map).sort((a, b) => (a.cls + a.surname).localeCompare(b.cls + b.surname, 'kk'));
@@ -29,11 +29,13 @@
 
   BS.view('teacher', {
     enter(a, el) {
+      BS.cloud && BS.cloud.watchStudents();
       if (!sessionStorage.getItem('bs_t') && !BS.TEST) { login(el); return; }
       const S = students(); const withEntry = S.filter(u => u.entry), withExit = S.filter(u => u.exit);
       const avg = (arr, f) => arr.length ? Math.round(arr.reduce((s, x) => s + f(x), 0) / arr.length) : 0;
       el.innerHTML = `<div class="phead"><div><div class="eyebrow">${I('teacher')} Мұғалім кабинеті</div><h2>${BS.AUTHOR.name}</h2><p>Сынып мониторингі, аналитика және онлайн сабақты басқару.</p></div><span class="sp"></span><button class="btn ghost sm" data-a="out">${I('logout')} Шығу</button></div>
         <div class="grid g4" style="margin-bottom:16px"><div class="kpi"><span>Оқушылар</span><b>${S.length}</b></div><div class="kpi"><span>Кіріс бақылау (орт.)</span><b>${avg(withEntry, u => u.entry.total)}%</b></div><div class="kpi"><span>Шығыс бақылау (орт.)</span><b>${avg(withExit, u => u.exit.total)}%</b></div><div class="kpi"><span>Орындалған зертханалар</span><b>${S.reduce((s, u) => s + Object.keys(u.done || {}).length, 0)}</b></div></div>
+        <div class="cloudst small">${BS.cloud ? (BS.cloud.status() === 'on' ? '☁ Firebase қосулы — барлық құрылғылардағы оқушылар көрінеді' : BS.cloud.status() === 'off' ? '⚠ Firebase қосылмады — интернетті тексеріңіз' : '☁ Firebase қосылуда…') : '💾 Тек осы құрылғы (Firebase баптауы жоқ)'}</div>
         <div class="seg tabs" style="margin-bottom:14px">${[['class', 'Сынып'], ['stats', 'Аналитика'], ['live', 'Онлайн сабақ'], ['import', 'Код импорты'], ['set', 'Баптаулар']].map(t => `<button data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div><div class="tb-body"></div>`;
       el.querySelector('[data-a=out]').onclick = () => { sessionStorage.removeItem('bs_t'); BS.route(); };
       el.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; BS.route(); };
@@ -89,9 +91,9 @@
       }
       if (tab === 'set') {
         body.innerHTML = `<div class="card" style="max-width:600px"><h3>${I('lock')} PIN-кодты өзгерту</h3><input class="inp" type="password" inputmode="numeric" maxlength="8" placeholder="Жаңа PIN (4–8 сан)"><button class="btn sm" style="margin-top:10px" data-a="pin">Сақтау</button>
-          <h3 style="margin-top:22px">${I('refresh')} Деректерді тазалау</h3><p class="small mute">Осы құрылғыдағы барлық оқушы деректерін өшіру (шебер кластан кейін).</p><button class="btn sm o" data-a="wipe">Барлық деректерді өшіру</button></div>`;
+          <h3 style="margin-top:22px">${I('refresh')} Деректерді тазалау</h3><p class="small mute">${BS.cloud ? 'Барлық оқушы деректерін өшіру: осы құрылғыда және Firebase бұлтында.' : 'Осы құрылғыдағы барлық оқушы деректерін өшіру (шебер кластан кейін).'}</p><button class="btn sm o" data-a="wipe">Барлық деректерді өшіру</button></div>`;
         body.querySelector('[data-a=pin]').onclick = () => { const v = body.querySelector('input').value; if (!/^\d{4,8}$/.test(v)) { BS.toast('PIN 4–8 саннан тұруы керек'); return; } BS.store.set('tpin', BS.hash(v)); BS.toast(I('check') + ' PIN сақталды'); };
-        body.querySelector('[data-a=wipe]').onclick = () => { if (!confirm('Барлық оқушы деректерін өшіру керек пе?')) return; ['users', 'imported', 'hands', 'session', 'feedback', 'cur'].forEach(k => localStorage.removeItem('bs_' + k)); BS.toast('Деректер өшірілді'); BS.route(); };
+        body.querySelector('[data-a=wipe]').onclick = () => { if (!confirm('Барлық оқушы деректерін өшіру керек пе?')) return; ['users', 'imported', 'hands', 'session', 'feedback', 'cur'].forEach(k => localStorage.removeItem('bs_' + k)); BS.cloud && BS.cloud.wipe().then(() => BS.toast('Бұлттағы деректер де өшірілді')); BS.toast('Деректер өшірілді'); BS.route(); };
       }
       BS.guide && BS.guide.say('teacher');
     }
